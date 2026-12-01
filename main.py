@@ -45,14 +45,14 @@ def p(b,m,s):
  X[l]=v
  return bytes(X)
 def e(b,s):
- t=0
+ t=0;u=0
  for i,v in enumerate(b):
   if v:
-   z=(100,140)[v%2==0]+(int(P[i if v!=3 else(7-i//4)*4+i%4])if v%2 else min(i//4+1,8-i//4));t+=z if v<3 else-z
- return(t if s==0 else-t)+3
+   u+=1;z=(100,140)[v%2==0]+(int(P[i if v!=3 else(7-i//4)*4+i%4])if v%2 else min(i//4+1,8-i//4));t+=z if(v<3)==(s==0)else-z
+ return t+3+t*(11-u)//24*(u<12)
 def o(b,s,m,v,l):
  def k(w):
-  p,c=w;x=b[p[0]];z=0
+  p,c=w;x=b[p[0]];z=99999*(w==v)
   if c:z+=sum((140,100)[b[t]%2]for t in c)*10-(140,100)[x%2]
   if x%2 and p[-1]//4==7-7*s:z+=500
   if I.get(l)==w:z+=300
@@ -65,8 +65,10 @@ def q(b,s,a,w,d):
  if t>=w:return w
  if t>a:a=t
  if d<=0:return a
- c=[m for m in g(b,s)if m[1]]
- c.sort(key=lambda m:-len(m[1]))
+ c=g(b,s)
+ if not c:return-M
+ c=[m for m in c if m[1]]
+ c.sort(key=lambda m:-sum(3-b[t]%2 for t in m[1]))
  for m in c:
   z=-q(p(b,m,s),1-s,-w,-a,d-1)
   if z>=w:return w
@@ -102,7 +104,7 @@ def R(b,s):
  x=o(b,s,m,None,0)[0];C[0]=0
  for d in range(1,10):
   try:
-   t=T.get((b,s));w=o(b,s,g(b,s),t[3]if t else None,0);a=-M;v=-M;u=w[0]
+   t=T.get((b,s));w=o(b,s,m,t[3]if t else None,0);a=-M;v=-M;u=w[0]
    for e in w:
     z=-f(p(b,e,s),1-s,d-1,-M,-a,1)
     if z>v:v=z;u=e
@@ -114,14 +116,13 @@ def y(p,L):
  d={n(i):c for i,c in enumerate(p[:32])}
  def k(m):
   v=d[m[:2]];j=(len(m)-2)//2 if abs(int(m[3])-int(m[1]))==2 else 0
-  f="81"[v=="w"]if v in"bw"else None
+  f="81"[v=="w"]if v in"bw"else 0
   return(-j,not(f and m[-1]==f),v.isupper())
  return min(L,key=k)
 def c(p,L,k):
  if len(L)==1:return L[0]
  if k and k<5000:return L[0]
- b=bytes("bBwW".find(x)+1 for x in p[:32]);s=p[33]=="w"
- try:m=R(b,s)
+ try:b=bytes("bBwW".find(x)+1 for x in p[:32]);s=p[33]=="w";m=R(b,s)
  except Exception:m=None
  if m is not None:
   t="".join(n(q)for q in m[0])
@@ -133,12 +134,15 @@ def u(p,y):
    with r.urlopen(W+p,json.dumps(y).encode())as z:return json.load(z)
   except E.HTTPError:return{"_":1}
   except Exception:
-   if a==2:raise
+   if a==2:return{"_":1}
 w=D=l=0
 while 1:
- G=u("/game",{})
- if G["status"]=="done":break
- while G["status"]=="your_move":
+ for a in range(9):
+  G=u("/game",{})
+  if"_"not in G:break
+ if"_"in G:break
+ if G.get("status")=="done":break
+ while G.get("status")=="your_move":
   m=c(G["position"],G["legal_moves"],G.get("clock_left_ms"))
   x=u("/move",{"game":G["game"],"move":m})
   if"_"in x:

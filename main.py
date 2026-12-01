@@ -121,7 +121,7 @@ def y(p,L):
  return min(L,key=k)
 def c(p,L,k):
  if len(L)==1:return L[0]
- if k and k<5000:return L[0]
+ if k and k<5000:return y(p,L)
  try:b=bytes("bBwW".find(x)+1 for x in p[:32]);s=p[33]=="w";m=R(b,s)
  except Exception:m=None
  if m is not None:
@@ -132,7 +132,8 @@ def u(p,y):
  for a in range(3):
   try:
    with r.urlopen(W+p,json.dumps(y).encode())as z:return json.load(z)
-  except E.HTTPError:return{"_":1}
+  except E.HTTPError:
+   if a==2:return{"_":1}
   except Exception:
    if a==2:return{"_":1}
 w=D=l=0
